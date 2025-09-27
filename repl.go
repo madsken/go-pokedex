@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/madsken/go-pokedex/internal/pokeapi"
+	"github.com/madsken/go-pokedex/internal/pokecache"
 )
 
 var allCommandsGlobal map[string]cliCommand
@@ -14,14 +16,14 @@ var allCommandsGlobal map[string]cliCommand
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*pokecache.Cache) error
 }
 
 func startRepl() {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	allCommandsGlobal = createCommands()
-
+	cache := pokecache.NewCache(5 * time.Second)
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
@@ -35,7 +37,7 @@ func startRepl() {
 		if command, ok := allCommandsGlobal[words[0]]; !ok {
 			fmt.Println("Unknown command...")
 		} else {
-			err := command.callback()
+			err := command.callback(cache)
 			if err != nil {
 				fmt.Println(err)
 			}
@@ -43,13 +45,13 @@ func startRepl() {
 	}
 }
 
-func exitPokedex() error {
+func exitPokedex(cache *pokecache.Cache) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func printHelp() error {
+func printHelp(cache *pokecache.Cache) error {
 	fmt.Println()
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
@@ -61,8 +63,8 @@ func printHelp() error {
 	return nil
 }
 
-func cmdMap() error {
-	locations, err := pokeapi.GetMaps()
+func cmdMap(cache *pokecache.Cache) error {
+	locations, err := pokeapi.GetMaps(cache)
 	if err != nil {
 		return err
 	}
@@ -72,8 +74,8 @@ func cmdMap() error {
 	return nil
 }
 
-func cmdMapb() error {
-	locations, err := pokeapi.GetMapsb()
+func cmdMapb(cache *pokecache.Cache) error {
+	locations, err := pokeapi.GetMapsb(cache)
 	if err != nil {
 		return err
 	}

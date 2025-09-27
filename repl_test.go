@@ -53,6 +53,16 @@ func TestCreateCommand(t *testing.T) {
 			description: "Display help message",
 			callback:    printHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "display the next 20 locations",
+			callback:    cmdMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "display the previous 20 locations",
+			callback:    cmdMapb,
+		},
 	}
 
 	for i := range actual {
