@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/madsken/go-pokedex/internal/pokeapi"
 )
 
 var allCommandsGlobal map[string]cliCommand
@@ -33,7 +35,10 @@ func startRepl() {
 		if command, ok := allCommandsGlobal[words[0]]; !ok {
 			fmt.Println("Unknown command...")
 		} else {
-			command.callback()
+			err := command.callback()
+			if err != nil {
+				fmt.Println(err)
+			}
 		}
 	}
 }
@@ -56,6 +61,28 @@ func printHelp() error {
 	return nil
 }
 
+func cmdMap() error {
+	locations, err := pokeapi.GetMaps()
+	if err != nil {
+		return err
+	}
+	for _, location := range locations.Result {
+		fmt.Println(location.Name)
+	}
+	return nil
+}
+
+func cmdMapb() error {
+	locations, err := pokeapi.GetMapsb()
+	if err != nil {
+		return err
+	}
+	for _, location := range locations.Result {
+		fmt.Println(location.Name)
+	}
+	return nil
+}
+
 func createCommands() map[string]cliCommand {
 	cmds := map[string]cliCommand{
 		"exit": {
@@ -67,6 +94,16 @@ func createCommands() map[string]cliCommand {
 			name:        "help",
 			description: "Display help message",
 			callback:    printHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "display the next 20 locations",
+			callback:    cmdMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "display the previous 20 locations",
+			callback:    cmdMapb,
 		},
 	}
 
