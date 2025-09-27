@@ -39,3 +39,28 @@ func TestCleanInput(t *testing.T) {
 		}
 	}
 }
+
+func TestCreateCommand(t *testing.T) {
+	actual := createCommands()
+	expected := map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the pokedex",
+			callback:    exitPokedex,
+		},
+		"help": {
+			name:        "help",
+			description: "Display help message",
+			callback:    printHelp,
+		},
+	}
+
+	for i := range actual {
+		if actual[i].name != expected[i].name {
+			t.Errorf("name does not match expected, got %s : expected %s", actual[i].name, expected[i].name)
+		}
+		if actual[i].description != expected[i].description {
+			t.Errorf("desacription does not match expected, got %s : expected %s", actual[i].description, expected[i].description)
+		}
+	}
+}
