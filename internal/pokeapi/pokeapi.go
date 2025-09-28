@@ -56,3 +56,46 @@ func (c *Client) ListLocations(pageURL *string) (RespLocations, error) {
 
 	return locationsResp, nil
 }
+
+func (c *Client) GetLocation(location *string) (RespLocationDetail, error) {
+	url := baseURL + "/location-area/" + *location
+
+	//Check cache
+	if value, ok := c.cache.Get(url); ok {
+		locDetailResp := RespLocationDetail{}
+		err := json.Unmarshal(value, &locDetailResp)
+		if err != nil {
+			return RespLocationDetail{}, err
+		}
+		return locDetailResp, nil
+	}
+
+	//Create request
+	request, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return RespLocationDetail{}, nil
+	}
+
+	//Send request
+	response, err := c.httpClient.Do(request)
+	if err != nil {
+		return RespLocationDetail{}, nil
+	}
+	defer response.Body.Close()
+
+	//Parse response to bytes
+	data, err := io.ReadAll(response.Body)
+	if err != nil {
+		return RespLocationDetail{}, nil
+	}
+
+	//Unpack data
+	locDetailResp := RespLocationDetail{}
+	err = json.Unmarshal(data, &locDetailResp)
+	if err != nil {
+		return RespLocationDetail{}, err
+	}
+	c.cache.Add(url, data)
+
+	return locDetailResp, nil
+}

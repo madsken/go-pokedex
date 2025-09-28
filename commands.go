@@ -6,6 +6,24 @@ import (
 	"os"
 )
 
+func explore(cfg *config) error {
+	if cfg.subCommand == nil || *cfg.subCommand == "" {
+		return fmt.Errorf("no area specified")
+	}
+	locDetail, err := cfg.pokeapiClient.GetLocation(cfg.subCommand)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Exploring %s...\n", locDetail.Name)
+	fmt.Println("Found Pokemon:")
+	for _, pokemon := range locDetail.PokemonEncounters {
+		fmt.Printf(" - %s\n", pokemon.Pokemon.Name)
+	}
+	*cfg.subCommand = ""
+	return nil
+}
+
 func mapf(cfg *config) error {
 	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.nextLocation)
 	if err != nil {

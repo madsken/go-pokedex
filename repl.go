@@ -13,6 +13,7 @@ type config struct {
 	pokeapiClient *pokeapi.Client
 	nextLocation  *string
 	prevLocation  *string
+	subCommand    *string
 }
 
 type cliCommand struct {
@@ -39,6 +40,9 @@ func startRepl(cfg *config) {
 			continue
 		}
 
+		if len(words) > 1 {
+			cfg.subCommand = &words[1]
+		}
 		err := command.callback(cfg)
 		if err != nil {
 			fmt.Println(err)
@@ -62,6 +66,11 @@ func getCommands() map[string]cliCommand {
 			name:        "mapb",
 			description: "Get the previous page of locations",
 			callback:    mapb,
+		},
+		"explore": {
+			name:        "explore [location]",
+			description: "Displays available pokemon at given location",
+			callback:    explore,
 		},
 		"exit": {
 			name:        "exit",
