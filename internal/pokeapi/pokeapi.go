@@ -1,81 +1,58 @@
 package pokeapi
 
 import (
-	"fmt"
-	"net/url"
-
-	"github.com/madsken/go-pokedex/internal/pokecache"
+	"encoding/json"
+	"io"
+	"net/http"
 )
 
-// https://pokeapi.co/api/v2/location-area/{id or name}/
-var currentLocations Locations
+// TODO: Need serious refactor
+const (
+	baseURL = "https://pokeapi.co/api/v2"
+)
 
-func checkCache(cache *pokecache.Cache, urlString string) (Locations, bool) {
-	bytes, found := cache.Get(urlString)
-	if !found {
-		return Locations{}, false
+func (c *Client) ListLocations(pageURL *string) (RespLocations, error) {
+	url := baseURL + "/location-area"
+	if pageURL != nil {
+		url = *pageURL
 	}
-	locations, err := decodeLocations(bytes)
+
+	//Check cache
+	if value, ok := c.cache.Get(url); ok {
+		locationsResp := RespLocations{}
+		err := json.Unmarshal(value, &locationsResp)
+		if err != nil {
+			return RespLocations{}, err
+		}
+		return locationsResp, nil
+	}
+
+	//Create request
+	request, err := http.NewRequest("GET", url, nil)
 	if err != nil {
-		return locations, false
-	}
-	return locations, true
-}
-
-func GetMaps(cache *pokecache.Cache) (Locations, error) {
-	urlString := "https://pokeapi.co/api/v2/location-area/"
-	if currentLocations.Next != "" {
-		urlString = currentLocations.Next
+		return RespLocations{}, nil
 	}
 
-	if locations, found := checkCache(cache, urlString); found {
-		return locations, nil
-	}
-
-	urlParsed, err := url.Parse(urlString)
+	//Send request
+	response, err := c.httpClient.Do(request)
 	if err != nil {
-		return Locations{}, fmt.Errorf("url parsing failed: %v", err)
+		return RespLocations{}, nil
 	}
+	defer response.Body.Close()
 
-	body, err := GetRequest(urlParsed)
+	//Parse response body to bytes
+	data, err := io.ReadAll(response.Body)
 	if err != nil {
-		return Locations{}, fmt.Errorf("error in GET requst: %v", err)
+		return RespLocations{}, err
 	}
-	cache.Add(urlString, body)
 
-	locations, err := decodeLocations(body)
+	//Unpack data
+	locationsResp := RespLocations{}
+	err = json.Unmarshal(data, &locationsResp)
 	if err != nil {
-		return locations, err
+		return RespLocations{}, err
 	}
-	currentLocations = locations
-	return locations, nil
-}
+	c.cache.Add(url, data)
 
-func GetMapsb(cache *pokecache.Cache) (Locations, error) {
-	urlString := "https://pokeapi.co/api/v2/location-area/"
-	if currentLocations.Previous != "" {
-		urlString = currentLocations.Previous
-	}
-
-	if locations, found := checkCache(cache, urlString); found {
-		return locations, nil
-	}
-
-	urlParsed, err := url.Parse(urlString)
-	if err != nil {
-		return Locations{}, fmt.Errorf("url parsing failed: %v", err)
-	}
-
-	body, err := GetRequest(urlParsed)
-	if err != nil {
-		return Locations{}, fmt.Errorf("error in GET requst: %v", err)
-	}
-	cache.Add(urlString, body)
-
-	locations, err := decodeLocations(body)
-	if err != nil {
-		return locations, err
-	}
-	currentLocations = locations
-	return locations, nil
+	return locationsResp, nil
 }

@@ -25,11 +25,11 @@ func GetRequest(url *url.URL) ([]byte, error) {
 	return body, nil
 }
 
-func decodeLocations(body []byte) (Locations, error) {
-	locations := Locations{}
+func decodeLocations(body []byte) (RespLocations, error) {
+	locations := RespLocations{}
 	err := json.Unmarshal(body, &locations)
 	if err != nil {
-		return Locations{}, fmt.Errorf("error unmarshaling body: %v", err)
+		return RespLocations{}, fmt.Errorf("error unmarshaling body: %v", err)
 	}
 	return locations, nil
 }

@@ -41,7 +41,7 @@ func TestCleanInput(t *testing.T) {
 }
 
 func TestCreateCommand(t *testing.T) {
-	actual := createCommands()
+	actual := getCommands()
 	expected := map[string]cliCommand{
 		"exit": {
 			name:        "exit",
@@ -55,13 +55,13 @@ func TestCreateCommand(t *testing.T) {
 		},
 		"map": {
 			name:        "map",
-			description: "display the next 20 locations",
-			callback:    cmdMap,
+			description: "Get the next page of locations",
+			callback:    mapf,
 		},
 		"mapb": {
 			name:        "mapb",
-			description: "display the previous 20 locations",
-			callback:    cmdMapb,
+			description: "Get the previous page of locations",
+			callback:    mapb,
 		},
 	}
 

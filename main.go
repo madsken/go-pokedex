@@ -1,5 +1,15 @@
 package main
 
+import (
+	"time"
+
+	"github.com/madsken/go-pokedex/internal/pokeapi"
+)
+
 func main() {
-	startRepl()
+	client := pokeapi.NewClient(5*time.Second, 5*time.Minute)
+	cfg := &config{
+		pokeapiClient: client,
+	}
+	startRepl(cfg)
 }
