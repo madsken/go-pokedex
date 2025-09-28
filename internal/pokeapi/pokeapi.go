@@ -99,3 +99,89 @@ func (c *Client) GetLocation(location *string) (RespLocationDetail, error) {
 
 	return locDetailResp, nil
 }
+
+func (c *Client) GetPokemon(pokemon *string) (Pokemon, error) {
+	url := baseURL + "/pokemon/" + *pokemon
+
+	//Check cache
+	if value, ok := c.cache.Get(url); ok {
+		pkmn := Pokemon{}
+		err := json.Unmarshal(value, &pkmn)
+		if err != nil {
+			return Pokemon{}, err
+		}
+		return pkmn, nil
+	}
+
+	//Create request
+	request, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return Pokemon{}, nil
+	}
+
+	//Send request
+	response, err := c.httpClient.Do(request)
+	if err != nil {
+		return Pokemon{}, nil
+	}
+	defer response.Body.Close()
+
+	//Parse response to bytes
+	data, err := io.ReadAll(response.Body)
+	if err != nil {
+		return Pokemon{}, nil
+	}
+
+	//Unpack data
+	pkmn := Pokemon{}
+	err = json.Unmarshal(data, &pkmn)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	c.cache.Add(url, data)
+
+	return pkmn, nil
+}
+
+func (c *Client) GetSpecies(pokemon *string) (PokemonSpecies, error) {
+	url := baseURL + "/pokemon-species/" + *pokemon
+
+	//Check cache
+	if value, ok := c.cache.Get(url); ok {
+		pkmnSpecies := PokemonSpecies{}
+		err := json.Unmarshal(value, &pkmnSpecies)
+		if err != nil {
+			return PokemonSpecies{}, err
+		}
+		return pkmnSpecies, nil
+	}
+
+	//Create request
+	request, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return PokemonSpecies{}, nil
+	}
+
+	//Send request
+	response, err := c.httpClient.Do(request)
+	if err != nil {
+		return PokemonSpecies{}, nil
+	}
+	defer response.Body.Close()
+
+	//Parse response to bytes
+	data, err := io.ReadAll(response.Body)
+	if err != nil {
+		return PokemonSpecies{}, nil
+	}
+
+	//Unpack data
+	pkmnSpecies := PokemonSpecies{}
+	err = json.Unmarshal(data, &pkmnSpecies)
+	if err != nil {
+		return PokemonSpecies{}, err
+	}
+	c.cache.Add(url, data)
+
+	return pkmnSpecies, nil
+}

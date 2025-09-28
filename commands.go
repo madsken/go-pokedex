@@ -6,6 +6,72 @@ import (
 	"os"
 )
 
+func inspect(cfg *config) error {
+	if cfg.subCommand == nil || *cfg.subCommand == "" {
+		return fmt.Errorf("no pokemon specified")
+	}
+
+	pokemon, ok := cfg.pokedex[*cfg.subCommand]
+	if !ok {
+		return fmt.Errorf("you have not caught that pokemon")
+	}
+	fmt.Printf("Name: %s\n", pokemon.Name)
+	fmt.Printf("Height: %d\n", pokemon.Height)
+	fmt.Printf("Weight: %d\n", pokemon.Weight)
+	fmt.Println("Stats:")
+	for _, stat := range pokemon.Stats {
+		fmt.Printf(" - %s: %d\n", stat.Stat.Name, stat.BaseStat)
+	}
+	fmt.Println("Types:")
+	for _, pkmnType := range pokemon.Types {
+		fmt.Printf(" - %s\n", pkmnType.Type.Name)
+	}
+
+	return nil
+}
+
+func pokedex(cfg *config) error {
+	if len(cfg.pokedex) == 0 {
+		fmt.Println("No Pokemon are caught")
+		return nil
+	}
+
+	fmt.Println("Caught Pokemon:")
+	for key := range cfg.pokedex {
+		fmt.Printf(" - %s\n", key)
+	}
+	return nil
+}
+
+func catch(cfg *config) error {
+	if cfg.subCommand == nil || *cfg.subCommand == "" {
+		return fmt.Errorf("no pokemon specified")
+	}
+	pkmnSpecies, err := cfg.pokeapiClient.GetSpecies(cfg.subCommand)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", pkmnSpecies.Name)
+
+	if !CatchPokemon(pkmnSpecies) {
+		fmt.Printf("%s escaped!\n", pkmnSpecies.Name)
+		*cfg.subCommand = ""
+		return nil
+	}
+
+	pokemon, err := cfg.pokeapiClient.GetPokemon(&pkmnSpecies.Name)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("%s was caught!\n", pokemon.Name)
+
+	cfg.pokedex[pokemon.Name] = pokemon
+	*cfg.subCommand = ""
+	return nil
+}
+
 func explore(cfg *config) error {
 	if cfg.subCommand == nil || *cfg.subCommand == "" {
 		return fmt.Errorf("no area specified")

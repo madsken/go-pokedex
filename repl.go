@@ -14,6 +14,7 @@ type config struct {
 	nextLocation  *string
 	prevLocation  *string
 	subCommand    *string
+	pokedex       map[string]pokeapi.Pokemon
 }
 
 type cliCommand struct {
@@ -71,6 +72,21 @@ func getCommands() map[string]cliCommand {
 			name:        "explore [location]",
 			description: "Displays available pokemon at given location",
 			callback:    explore,
+		},
+		"catch": {
+			name:        "catch [pokemon]",
+			description: "Throw a Pokeball at the Pokemon, trying to catch it",
+			callback:    catch,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "List all caught pokemon",
+			callback:    pokedex,
+		},
+		"inspect": {
+			name:        "inspect [pokemon]",
+			description: "Get information on caught pokemon",
+			callback:    inspect,
 		},
 		"exit": {
 			name:        "exit",
